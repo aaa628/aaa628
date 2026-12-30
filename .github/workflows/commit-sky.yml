@@ -1,0 +1,31 @@
+name: Commit sky
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # once a day
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/commit_sky.py, .github/workflows/commit-sky.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/commit_sky.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOGIN: ${{ github.repository_owner }}
+      - name: Save if the picture changed
+        run: |
+          git add commits.svg
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update commit sky"
+          git pull --rebase
+          git push
